@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql
+  namespace: db
+  labels:
+    app: db
+    app.kubernetes.io/instance: librespeed
+spec:
+  selector:
+    matchLabels:
+      app: db
+      app.kubernetes.io/instance: librespeed
+      tier: mysql
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: db
+        app.kubernetes.io/instance: librespeed
+        tier: mysql
+    spec:
+      containers:
+      - image: mysql:8.0
+        name: mysql
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secret
+              key: password
+        - name: MYSQL_DATABASE
+          valueFrom:
+            configMapKeyRef:
+              key: database
+              name: mysql-configmap
+        - name: MYSQL_USER
+          valueFrom:
+            configMapKeyRef:
+              key: user
+              name: mysql-configmap
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secret
+              key: password
+        ports:
+        - containerPort: 3306
+          name: mysql
+        volumeMounts:
+        - name: telemetry-mysql
+          mountPath: /docker-entrypoint-initdb.d/telemetry_mysql.sql
+          subPath: telemetry_mysql.sql
+      volumes:
+      - name: telemetry-mysql
+        configMap:
+          name: mysql-configmap

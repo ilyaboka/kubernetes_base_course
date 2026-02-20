@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: librespeed-env
+  namespace: final
+  labels:
+    app.kubernetes.io/instance: librespeed
+data:
+  enable-id-obfuscation: "true"
+  mode: frontend
+  db-hostname: mysql.db.svc.cluster.local
+  db-name: librespeed
+  db-port: "3306"
+  db-type: mysql
+  db-username: librespeed
+  telemetry: "true"

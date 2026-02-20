@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: librespeed
+  namespace: final
+  labels:
+    app: librespeed
+    app.kubernetes.io/instance: librespeed
+spec:
+  selector:
+    matchLabels:
+      app: librespeed
+      app.kubernetes.io/instance: librespeed
+  template:
+    metadata:
+      labels:
+        app: librespeed
+        app.kubernetes.io/instance: librespeed
+    spec:
+      containers:
+        - env:
+            - name: ENABLE_ID_OBFUSCATION
+              valueFrom:
+                configMapKeyRef:
+                  key: enable-id-obfuscation
+                  name: librespeed-env
+            - name: MODE
+              valueFrom:
+                configMapKeyRef:
+                  key: mode
+                  name: librespeed-env
+            - name: TELEMETRY
+              valueFrom:
+                configMapKeyRef:
+                  key: telemetry
+                  name: librespeed-env
+            - name: DB_TYPE
+              valueFrom:
+                configMapKeyRef:
+                  key: db-type
+                  name: librespeed-env
+            - name: DB_HOSTNAME
+              valueFrom:
+                configMapKeyRef:
+                  key: db-hostname
+                  name: librespeed-env
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef:
+                  key: db-port
+                  name: librespeed-env
+            - name: DB_NAME
+              valueFrom:
+                configMapKeyRef:
+                  key: db-name
+                  name: librespeed-env
+            - name: DB_USERNAME
+              valueFrom:
+                configMapKeyRef:
+                  key: db-username
+                  name: librespeed-env
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: db-password
+                  name: librespeed-secret
+          image: registry.rebrainme.com/workshops/middle/kubernetes-local/newplatform_autochecks/speedtest:5.3
+          name: speedtest
+          volumeMounts:
+          - name: servers
+            mountPath: /servers.json
+            subPath: servers.json
+      volumes:
+      - name: servers
+        configMap:
+          name: librespeed-servers
+      imagePullSecrets:
+        - name: registrysecret
